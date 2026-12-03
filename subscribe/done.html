@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment saved — Virtuosity</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../assets/icon-192.png?v=3" />
+  <link rel="stylesheet" href="portal.css?v=1" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="../index.html">Virtuosity</a>
+  </header>
+  <main class="sheet">
+    <h1>Payment details are saved.</h1>
+    <p>Close this page and return to Virtuosity. The app picks up the plan when you go back.</p>
+    <p><a class="text" href="./">Back to your account</a></p>
+  </main>
+  <script>
+    setTimeout(function () { location.href = "virtuosity://billing/done" }, 700)
+  </script>
+</body>
+</html>
