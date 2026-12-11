@@ -179,3 +179,15 @@ if (wordSlot) {
   document.addEventListener("visibilitychange", settle);
   settle();
 }
+
+document.querySelectorAll('a[href="https://apps.apple.com/us/app/virtuosity-piano/id6817902381"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const opened = window.open(link.href, "_blank");
+    if (!opened) return;
+    event.preventDefault();
+    opened.focus();
+    opened.opener = null;
+  });
+});
