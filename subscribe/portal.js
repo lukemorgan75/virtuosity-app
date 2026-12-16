@@ -17,6 +17,7 @@ let busy = false
 let note = ""
 
 boot()
+watchReturn()
 
 async function boot() {
   await takeHandoff()
@@ -338,7 +339,10 @@ async function pay(code) {
     await load()
     return
   }
-  if (body.url) location.href = body.url
+  if (body.url) {
+    markPaying()
+    location.href = body.url
+  }
 }
 
 async function openPortal() {
@@ -360,7 +364,82 @@ async function openPortal() {
     render()
     return
   }
-  if (body.url) location.href = body.url
+  if (body.url) {
+    markPaying()
+    location.href = body.url
+  }
+}
+
+const payingKey = "virtuosity-paying"
+let poll = 0
+let pollTries = 0
+let refreshQueued = false
+
+function markPaying() {
+  sessionStorage.setItem(payingKey, "1")
+}
+
+function cameFromPayment() {
+  const paid = new URLSearchParams(location.search).get("paid") === "1"
+  const marked = sessionStorage.getItem(payingKey) === "1"
+  if (marked) sessionStorage.removeItem(payingKey)
+  return paid || marked
+}
+
+function isCovered(record) {
+  return Boolean(
+    record
+    && (record.individual_paid || record.teacher_paid || record.in_classroom || (record.allowed && !record.trial_open))
+  )
+}
+
+function clearPaidQuery() {
+  const url = new URL(location.href)
+  if (!url.searchParams.has("paid")) return
+  url.searchParams.delete("paid")
+  history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`)
+}
+
+async function refreshShown(untilPaid) {
+  const { data } = await supabase.auth.getSession()
+  if (!data.session || busy) return
+  await load()
+  if (!untilPaid) return
+  if (isCovered(account)) {
+    clearPaidQuery()
+    return
+  }
+  if (poll) return
+  pollTries = 0
+  poll = setInterval(async () => {
+    pollTries += 1
+    if (!busy) await load()
+    if (isCovered(account) || pollTries >= 8) {
+      clearInterval(poll)
+      poll = 0
+      clearPaidQuery()
+    }
+  }, 1500)
+}
+
+function requestRefresh(untilPaid) {
+  if (refreshQueued) return
+  refreshQueued = true
+  setTimeout(() => {
+    refreshQueued = false
+    refreshShown(untilPaid)
+  }, 50)
+}
+
+function watchReturn() {
+  window.addEventListener("pageshow", (event) => {
+    const untilPaid = cameFromPayment()
+    if (event.persisted || untilPaid) requestRefresh(untilPaid)
+  })
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return
+    requestRefresh(cameFromPayment())
+  })
 }
 
 async function sendDocuments() {

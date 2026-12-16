@@ -18,7 +18,7 @@
     <p><a class="text" href="./">Back to your account</a></p>
   </main>
   <script>
-    setTimeout(function () { location.href = "virtuosity://billing/done" }, 700)
+    location.replace("./?paid=1&open=" + Date.now())
   </script>
 </body>
 </html>
