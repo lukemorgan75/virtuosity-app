@@ -55,14 +55,13 @@ async function load() {
   }
   account = accountResult.data
   plans = planResult.data || fallbackPlans()
-  if (account.plan_intent === "teacher") await loadSeats()
-  else seats = []
+  seats = []
   render()
 }
 
 function fallbackPlans() {
   return [
-    { plan_code: "individual_month", product: "individual", unit_amount: 5000, billing_interval: "month", nickname: "Individual monthly" },
+    { plan_code: "individual_month", product: "individual", unit_amount: 700, billing_interval: "month", nickname: "Individual monthly" },
     { plan_code: "individual_year", product: "individual", unit_amount: 50000, billing_interval: "year", nickname: "Individual yearly" },
     { plan_code: "teacher_base", product: "teacher_seat", unit_amount: 5000, billing_interval: "month", nickname: "Teacher, 12 students" },
     { plan_code: "teacher_extra", product: "teacher_seat", unit_amount: 4000, billing_interval: "month", nickname: "12 more students" },
@@ -81,10 +80,7 @@ function price(code) {
 }
 
 function render() {
-  if (view === "individual") renderIndividual()
-  else if (view === "teacher") renderTeacher()
-  else if (view === "classroom") renderClassroom()
-  else renderHome()
+  renderHome()
 }
 
 function renderSignIn() {
@@ -121,20 +117,30 @@ function renderSignIn() {
 }
 
 function renderHome() {
+  const covered = account.individual_paid || account.teacher_paid || account.in_classroom || (account.allowed && !account.trial_open)
   app.innerHTML = `
-    <h1>Your account</h1>
-    <p>${escapeHtml(statusLine())}</p>
+    <h1>Virtuosity Piano</h1>
+    <p class="quiet">${escapeHtml(statusLine())}</p>
     ${noteBlock()}
+    <article class="plan">
+      <p class="eyebrow">Individual</p>
+      <p class="price"><span>$7</span><small>per month</small></p>
+      <ul>
+        <li>Metanome, Studio, and the activity log</li>
+        <li>40 days free, then $7 billed each month</li>
+        <li>Cancel any time</li>
+      </ul>
+      ${covered
+        ? `<p class="note">This plan is active.</p>`
+        : `<button class="wide" type="button" data-plan="individual_month">Subscribe</button>`}
+    </article>
+    <p class="meta">If more than two days remain on the free trial, billing starts when the trial ends. In the last two days, or after the trial, it starts when you pay.</p>
     <div class="actions">
-      ${account.in_classroom ? "" : `<button type="button" data-view="individual">Individual</button>`}
-      <button type="button" data-view="teacher">Teacher</button>
-      <button type="button" data-view="classroom">Classroom</button>
       <button type="button" id="portal" class="ghost">Payment method</button>
       <button type="button" id="sign-out" class="ghost">Sign out</button>
     </div>
-    <p class="meta">If more than two days remain on the free trial, the time you pay for starts when the trial ends. In the last two days, or after the trial, it starts when you pay.</p>
   `
-  bindViews()
+  bindPay()
   app.querySelector("#portal").addEventListener("click", openPortal)
   app.querySelector("#sign-out").addEventListener("click", signOut)
 }
@@ -240,18 +246,15 @@ function noteBlock() {
 }
 
 function statusLine() {
-  if (account.in_classroom) {
-    return `In ${account.teacher_name || "your teacher"}’s classroom${account.classroom_name ? `, ${account.classroom_name}` : ""}.`
-  }
-  if (account.individual_paid || account.teacher_paid) return "Subscribed. This plan is active."
+  if (account.individual_paid || account.teacher_paid || account.in_classroom) return "Subscribed."
   if (account.allowed && !account.trial_open) return "This account is included."
   if (account.trial_open) {
     const days = account.trial_days_left
-    if (days <= 0) return "Free trial. It ends today."
-    if (days === 1) return "Free trial. 1 day left."
-    return `Free trial. ${days} days left.`
+    if (days <= 0) return "40-day free trial. It ends today."
+    if (days === 1) return "40-day free trial. 1 day left."
+    return `40-day free trial. ${days} days left.`
   }
-  return "The free trial has ended. Choose a plan to keep using Virtuosity. You can still sign in."
+  return "The free trial has ended."
 }
 
 function trialTiming() {

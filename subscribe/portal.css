@@ -4,7 +4,8 @@
   --muted: rgba(245, 245, 247, 0.66);
   --line: rgba(255, 255, 255, 0.14);
   --card: rgba(255, 255, 255, 0.06);
-  --felt: #6e1f29;
+  --felt: #33d1e0;
+  --on-accent: #10141a;
 }
 
 * { box-sizing: border-box; }
@@ -96,19 +97,65 @@ button, .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 52px;
   margin-top: 16px;
   padding: 0 18px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--felt);
-  color: white;
+  color: var(--on-accent);
   font: inherit;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
 }
+
+.plan {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px 22px 18px;
+  margin: 18px 0 8px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.price span {
+  font-size: 56px;
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.price small {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.plan ul {
+  margin: 0 0 4px;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.plan li { margin: 0 0 6px; }
+
+.plan button { margin-top: 12px; }
 
 button.wide, .button { width: 100%; }
 
