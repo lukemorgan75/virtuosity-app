@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="The Tool for Piano Dynamics" />
   <meta name="twitter:description" content="The Tool for Piano Dynamics" />
   <link rel="icon" href="assets/icon-192.png?v=3" />
-  <link rel="stylesheet" href="styles.css?v=68" />
+  <link rel="stylesheet" href="styles.css?v=70" />
 </head>
 <body>
   <header class="nav">
@@ -120,30 +120,76 @@
       </div>
     </section>
 
-    <section class="band" id="more">
+    <section class="band pitch" id="more">
       <div class="wrap">
-        <article class="demo">
-          <h2 class="demo-title">Easy Navigation</h2>
-          <figure class="ipad">
-            <div class="ipad-screen" aria-hidden="true">
-              <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1">
-                <source src="assets/demo-navigation.mp4" type="video/mp4" />
-              </video>
+        <div class="pitch-block">
+          <h2>Why it matters</h2>
+          <p>Learning piano involves developing skillful control of many things, but the cognitive bandwidth of the mind can only handle so much at once. This, on top of the beginner's developing aural acuity, predispose the student to a degree of expressive blindness. Therefore dynamics, phrasing, and other characters of expression easily become an afterthought. Many find themselves inadvertently learning bad control, which must be painfully reversed before good control can be established. This common and frustrating issue cuts to the very core of what made this massive machine of an instrument so beloved, of which also it earned its fitting name.</p>
+          <p>Virtuosity Piano is an iPad-based practice tool created to help tackle this challenge; meant for students who already take lessons from human teachers, it is not itself a lesson app, nor does it contain a curriculum.</p>
+          <p>Instead, we provide a convenient and practical system that allows you to record yourself playing and hear it back with readily accessible visualization of the expression.</p>
+          <p>If students can see their dynamics/expression, they might sooner understand and hear and spend more time practicing correctly, mitigating that grievous habit.</p>
+          <p class="pitch-quote">“the first step in solving a problem is correctly identifying the problem”</p>
+        </div>
+        <div class="pitch-block">
+          <h2>How it works</h2>
+          <p>The iPad reads MIDI data from a digital piano.</p>
+          <p>Notes on the piano roll are colored according to their velocities by a continuous color spectrum.</p>
+          <div class="pitch-demo">
+            <figure class="ipad">
+              <div class="ipad-screen" aria-hidden="true">
+                <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1">
+                  <source src="assets/demo-metanome.mp4?v=3" type="video/mp4" />
+                </video>
+              </div>
+              <img class="ipad-frame" src="assets/ipad-bezel.png" alt="iPad Air, piano roll" />
+            </figure>
+            <div class="velocity-legend" role="img" aria-label="Velocity colors, from pianissimo to fortissimo">
+              <span class="velocity-mark">pp</span>
+              <span class="velocity-bar" aria-hidden="true"></span>
+              <span class="velocity-mark">ff</span>
             </div>
-            <img class="ipad-frame" src="assets/ipad-bezel.png" alt="iPad Air, Easy Navigation" />
-          </figure>
-        </article>
-        <article class="demo">
-          <h2 class="demo-title">Choose Your Theme</h2>
-          <figure class="ipad">
-            <div class="ipad-screen" aria-hidden="true">
-              <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1">
-                <source src="assets/demo-theme.mp4" type="video/mp4" />
-              </video>
+          </div>
+          <p>Observe also the gridlines and drop lines. Other optional visual indicators are available.</p>
+          <p>An alternative interface we call the "Voice Map". Instead of showing time spatially in the horizontal dimension and velocity as color, this view shows velocity spatially. Better for discerning relative velocities of notes played together. (especially: huge chords and clusters of notes).</p>
+          <div class="voice-frame">
+            <div class="voice-scale" role="img" aria-label="Fortissimo at the top, pianissimo at the bottom">
+              <span class="velocity-mark voice-ff" aria-hidden="true">ff</span>
+              <span class="velocity-mark voice-pp" aria-hidden="true">pp</span>
             </div>
-            <img class="ipad-frame" src="assets/ipad-bezel.png" alt="iPad Air, Choose Your Theme" />
-          </figure>
-        </article>
+            <figure class="ipad">
+              <div class="ipad-screen" aria-hidden="true">
+                <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1">
+                  <source src="assets/demo-metanome-voice.mp4?v=1" type="video/mp4" />
+                </video>
+              </div>
+              <img class="ipad-frame" src="assets/ipad-bezel.png" alt="iPad Air, voice map" />
+            </figure>
+          </div>
+          <p>You can use either or both views together, you can also switch between them freely on playback, regardless of what you had showing when you first recorded it.</p>
+          <p>These visual interfaces make up the core essence of the tool, yet we have gone to great lengths to make the user experience convenient and practical by its modes of use.</p>
+        </div>
+        <div class="pitch-block">
+          <h2>The experience</h2>
+          <p>There are two modes. The first is called Metanome, this is the live mode to sit on the shelf while you practice. It keeps a recorded cache of the last three minutes, so at any time you can interrupt the feed with a hotkey and rewind and playback a section. See it and hear it exactly as it happened.</p>
+          <p>Use the "Blinders" button to conceal the display; when you want to remove the visual stimulus while you practice only reveal it when you choose to do a rapid-review.</p>
+          <p>The Ul can be conceal the display using the "Blinders" button while it records and "rapid-review" at any moment, when you want to see it.</p>
+          <p>Rapid review is essentially an advanced type of instant replay that lets you scrub back and forth through The recording and replay the recording using hot-key controls on your keyboard. You can watch and listen, or just listen back to what you just played.</p>
+        </div>
+        <div class="pitch-block">
+          <h2>Tips and Best Practices</h2>
+          <ul>
+            <li>If your teacher does not know that you practice with this tool, you should tell them about it. Ask for their input and heed their advice, even if it contradicts our tips; <u>they know you, we don’t</u>.</li>
+            <li>Use the "Blinders" feature judiciously to stay rooted in the sound, practicing active listening to exercise your senses.</li>
+            <li>Be mindful of externalities that impact your perception of the sound coming from your digital piano. Audio settings, touch sensitivity settings, volume, output source (speakers/headphones), physical location and room acoustics all play a role in how you perceive the sound. Attempt to control for these. You can make notes of these variables on your saved recordings so you can remember later. Assign a custom name to the keyboard device (if you use more than one).</li>
+            <li>Do not be discouraged by your shortcomings which may be made clearer to you by this app. Instead, consider it your advantage to be made aware of them that you might overcome them: avoid practicing them into a bad habit.<br>Likewise, acknowledge and appreciate the small successes, every time.</li>
+            <li>Using the speed simulator tool can also offer a sense of reward that motivates you. For example, if you can play a piece correctly at a slow tempo, record it and use the simulator function to set it to that true tempo you feel in your heart. You may find this to be an encouraging foretaste of where you will eventually arrive if you persevere.</li>
+            <li>Remember that this app does not diagnose root causes or prescribe fixes. It's job is to shed light on what happened as it pertains to the keyboard and enlighten your understanding and heighten your senses. Think critically about these things and remember what your teacher tells you. Let the app expose those things which correspond directly with specific advice or criticism from your teacher, these are the signals you should pay most attention to in your independent practice.</li>
+            <li>Avoid over interpreting the mere appearance of a midi file. Two virtuoso pianists can play the same piece with equal excellence but a midi recording of each could still appear noticeably different, and neither file would have a flawless geometric coherence, It's music, not math.</li>
+            <li>Give us the gift of your honest feedback. This is extremely valuable to us, it's how we identify the app's shortcomings so we can improve them!</li>
+            <li>Join the community discord</li>
+            <li>Or you can <a href="mailto:lukemorgan750@gmail.com">email us</a>.</li>
+          </ul>
+        </div>
       </div>
     </section>
 

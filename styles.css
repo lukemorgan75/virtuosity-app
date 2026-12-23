@@ -708,6 +708,77 @@ body.ab-b .hero-after { margin-top: 32px; }
   margin-inline: 0;
   margin-bottom: 12px;
 }
+/* Home essay. The archive page still uses the two-column #more demo grid. */
+#more.pitch .wrap {
+  display: block;
+  max-width: 42rem;
+}
+.pitch-block + .pitch-block { margin-top: 64px; }
+.pitch h2 {
+  margin: 0 0 36px;
+  text-align: center;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
+}
+.pitch p,
+.pitch li {
+  margin: 0 0 1.05em;
+  font-size: 17px;
+  line-height: 1.65;
+  color: rgba(245, 245, 247, 0.78);
+}
+.pitch p:last-child { margin-bottom: 0; }
+.pitch ul {
+  margin: 0 0 1.05em;
+  padding: 0;
+  list-style: none;
+}
+.pitch li {
+  position: relative;
+  padding-left: 1.15em;
+}
+.pitch li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 7px;
+  height: 1px;
+  background: rgba(245, 245, 247, 0.45);
+}
+#more.pitch .pitch-quote {
+  margin-top: 1.45em;
+  text-align: center;
+  font-style: italic;
+}
+#more.pitch .pitch-demo,
+#more.pitch .voice-frame {
+  margin: 0.45em 0 1.35em;
+}
+#more.pitch .ipad,
+#more.pitch .voice-frame .ipad {
+  width: 100%;
+  margin: 0;
+}
+#more.pitch .voice-scale {
+  left: auto;
+  right: -8px;
+}
+#more.pitch .voice-scale .velocity-mark {
+  right: auto;
+  left: 0;
+}
+#more.pitch a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+@media (max-width: 760px) {
+  #more.pitch .voice-scale { right: 10px; }
+  #more.pitch .voice-scale .velocity-mark {
+    left: auto;
+    right: 0;
+  }
+}
 .mode p {
   margin: 8px 0 0;
   font-size: 16px;
