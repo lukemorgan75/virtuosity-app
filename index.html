@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try { if (localStorage.getItem("virtuosity-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Virtuosity — The Tool for Piano Dynamics</title>
@@ -14,19 +17,17 @@
   <meta name="twitter:title" content="The Tool for Piano Dynamics" />
   <meta name="twitter:description" content="The Tool for Piano Dynamics" />
   <link rel="icon" href="assets/icon-192.png?v=3" />
-  <link rel="stylesheet" href="styles.css?v=92" />
+  <link rel="stylesheet" href="styles.css?v=104" />
 </head>
 <body>
   <header class="top-link">
     <a class="nav-badge" href="https://apps.apple.com/us/app/virtuosity-piano/id6817902381" target="_blank" rel="noopener noreferrer">
       <img src="assets/app-store-badge.svg" alt="Download on the App Store" />
     </a>
-    <div class="abc-toggle" role="group" aria-label="Opening layout">
-      <button type="button" data-layout="a" aria-pressed="true">A</button>
-      <button type="button" data-layout="b" aria-pressed="false">B</button>
-      <button type="button" data-layout="c" aria-pressed="false">C</button>
+    <div class="top-end">
+      <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to light mode"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M20.5 14.2A8.2 8.2 0 0 1 9.8 3.5a6.6 6.6 0 1 0 10.7 10.7z"/></svg></button>
+      <a href="privacy.html">Privacy</a>
     </div>
-    <a href="privacy.html">Privacy</a>
   </header>
 
   <main id="top">
@@ -51,7 +52,6 @@
         </div>
         <div class="pair">
           <div class="essence-slot">
-            <h3 class="essence-heading">The Piano Roll</h3>
             <figure class="ipad">
               <div class="ipad-screen" aria-hidden="true">
                 <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1">
@@ -59,6 +59,7 @@
                 </video>
               </div>
               <img class="ipad-frame" src="assets/ipad-bezel.png" alt="iPad Air, piano roll" />
+              <span class="graphic-tip" role="tooltip">The Piano Roll</span>
             </figure>
             <div class="velocity-legend" role="img" aria-label="Velocity colors, from pianissimo to fortissimo">
               <span class="velocity-mark">pp</span>
@@ -67,7 +68,6 @@
             </div>
           </div>
           <div class="essence-slot">
-            <h3 class="essence-heading">The Voice Map</h3>
             <div class="voice-frame">
               <div class="voice-scale" role="img" aria-label="Fortissimo at the top, pianissimo at the bottom">
                 <span class="velocity-mark voice-ff" aria-hidden="true">ff</span>
@@ -80,6 +80,7 @@
                   </video>
                 </div>
                 <img class="ipad-frame" src="assets/ipad-bezel.png" alt="iPad Air, voice map" />
+                <span class="graphic-tip" role="tooltip">The Voice Map</span>
               </figure>
             </div>
           </div>
@@ -180,6 +181,15 @@
       </div>
     </section>
 
+    <section class="band" id="price" aria-label="Pricing">
+      <div class="wrap price">
+        <p class="price-trial">40-day trial</p>
+        <p class="price-amount">$7/mo thereafter.</p>
+        <p class="price-note">Thats it, one price includes everything</p>
+        <p class="price-cancel">Cancel any time</p>
+      </div>
+    </section>
+
     <section class="band" id="experience">
       <div class="wrap">
         <h2 class="modes-title">the experience...</h2>
@@ -223,7 +233,7 @@
       <a href="privacy.html">Privacy Policy</a>
     </div>
   </footer>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=20"></script>
   <script data-goatcounter="https://virtuositypiano.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

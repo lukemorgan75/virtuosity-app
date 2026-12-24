@@ -1,3 +1,20 @@
+const themeToggles = document.querySelectorAll(".theme-toggle");
+function applyTheme(light) {
+  if (light) document.documentElement.setAttribute("data-theme", "light");
+  else document.documentElement.removeAttribute("data-theme");
+  themeToggles.forEach((button) => {
+    button.setAttribute("aria-pressed", String(light));
+    button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+  });
+  try { localStorage.setItem("virtuosity-theme", light ? "light" : "dark"); } catch (error) {}
+}
+themeToggles.forEach((button) => {
+  button.addEventListener("click", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") !== "light");
+  });
+});
+if (themeToggles.length) applyTheme(document.documentElement.getAttribute("data-theme") === "light");
+
 const year = document.getElementById("y");
 if (year) year.textContent = String(new Date().getFullYear());
 
@@ -62,28 +79,6 @@ if (hotkeys) {
   hotkeyList.addEventListener("click", () => {
     if (!hotkeys.classList.contains("is-open")) setHotkeysOpen(true);
   });
-}
-
-const abcToggle = document.querySelector(".abc-toggle");
-if (abcToggle) {
-  const abcButtons = Array.from(abcToggle.querySelectorAll("button"));
-  function setOpening(which) {
-    document.body.classList.remove("layout-b", "layout-c");
-    if (which === "b" || which === "c") document.body.classList.add("layout-" + which);
-    abcButtons.forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.layout === which));
-    });
-    try { sessionStorage.setItem("virtuosity-abc", which); } catch (error) {}
-  }
-  abcToggle.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button || !abcButtons.includes(button)) return;
-    setOpening(button.dataset.layout);
-  });
-  let saved = "a";
-  try { saved = sessionStorage.getItem("virtuosity-abc") || "a"; } catch (error) {}
-  if (saved !== "b" && saved !== "c") saved = "a";
-  setOpening(saved);
 }
 
 const heroCopy = document.querySelector(".hero-copy");
