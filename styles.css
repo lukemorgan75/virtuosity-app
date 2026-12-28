@@ -1025,6 +1025,38 @@ body.ab-b .hero-after { margin-top: 32px; }
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+.blinders-word { white-space: nowrap; }
+.blinders-mark {
+  display: inline-block;
+  width: 1.85em;
+  height: calc(1.85em * 120 / 290);
+  margin: 0 0 0 0.32em;
+  vertical-align: -0.12em;
+}
+.pitch-download {
+  margin-top: 0.2em;
+  text-align: left;
+}
+.pitch-pdf {
+  display: inline-block;
+  max-width: 100%;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  line-height: 1.3;
+  text-align: center;
+}
+#more.pitch a.pitch-pdf { text-decoration: none; }
+.pitch-pdf:hover { background: var(--button-hover); }
+.pitch-pdf:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
 @media (max-width: 1120px) {
   #more.pitch .voice-scale { right: 10px; }
   #more.pitch .voice-scale .velocity-mark {
