@@ -1052,6 +1052,7 @@ body.ab-b .hero-after { margin-top: 32px; }
   text-align: center;
 }
 #more.pitch a.pitch-pdf { text-decoration: none; }
+.pitch-pdf-note { white-space: nowrap; }
 .pitch-pdf:hover { background: var(--button-hover); }
 .pitch-pdf:focus-visible {
   outline: 2px solid var(--focus);
