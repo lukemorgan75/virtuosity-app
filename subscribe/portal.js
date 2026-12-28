@@ -13,6 +13,11 @@ let view = "home"
 let account = null
 let plans = []
 let seats = []
+let individualSub = null
+let teacherSub = null
+let scheduledEnd = ""
+let nextBillAt = ""
+let confirmingCancel = false
 let busy = false
 let note = ""
 
@@ -45,9 +50,11 @@ async function load() {
     renderSignIn()
     return
   }
-  const [accountResult, planResult] = await Promise.all([
+  const [accountResult, planResult, individualResult, teacherResult] = await Promise.all([
     supabase.from("my_account").select("*").maybeSingle(),
     supabase.from("plan_catalog").select("*"),
+    supabase.from("individual_subscriptions").select("status, stripe_subscription_id, current_period_end").maybeSingle(),
+    supabase.from("teacher_subscriptions").select("status, stripe_subscription_id, current_period_end").maybeSingle(),
   ])
   if (accountResult.error || !accountResult.data) {
     note = accountResult.error?.message || "The account record is not ready yet. Confirm the email, then sign in again."
@@ -56,7 +63,15 @@ async function load() {
   }
   account = accountResult.data
   plans = planResult.data || fallbackPlans()
+  individualSub = individualResult.data
+  teacherSub = teacherResult.data
   seats = []
+  confirmingCancel = false
+  if (hasLiveSubscription() || account.individual_paid || account.teacher_paid) await refreshCancelState()
+  else {
+    scheduledEnd = ""
+    nextBillAt = ""
+  }
   render()
 }
 
@@ -118,7 +133,7 @@ function renderSignIn() {
 }
 
 function renderHome() {
-  const covered = account.individual_paid || account.teacher_paid || account.in_classroom || (account.allowed && !account.trial_open)
+  const covered = account.individual_paid || account.teacher_paid || account.in_classroom || (account.allowed && !account.trial_open) || hasLiveSubscription()
   app.innerHTML = `
     <h1>Virtuosity Piano</h1>
     <p class="quiet">${escapeHtml(statusLine())}</p>
@@ -127,13 +142,11 @@ function renderHome() {
       <p class="eyebrow">Individual</p>
       <p class="price"><span>$7</span><small>per month</small></p>
       <ul>
-        <li>Metanome, Studio, and the activity log</li>
+        <li>That's it! One price includes everything</li>
         <li>40 days free, then $7 billed each month</li>
         <li>Cancel any time</li>
       </ul>
-      ${covered
-        ? `<p class="note">This plan is active.</p>`
-        : `<button class="wide" type="button" data-plan="individual_month">Subscribe</button>`}
+      ${planAction(covered)}
     </article>
     <p class="meta">If more than two days remain on the free trial, billing starts when the trial ends. In the last two days, or after the trial, it starts when you pay.</p>
     <div class="actions">
@@ -142,8 +155,53 @@ function renderHome() {
     </div>
   `
   bindPay()
+  bindCancel()
   app.querySelector("#portal").addEventListener("click", openPortal)
   app.querySelector("#sign-out").addEventListener("click", signOut)
+}
+
+function canCancel() {
+  return hasLiveSubscription() || account?.individual_paid || account?.teacher_paid
+}
+
+function planAction(covered) {
+  if (canCancel()) return cancelBlock()
+  if (covered) return `<p class="note">This plan is active.</p>`
+  return `<button class="wide" type="button" data-plan="individual_month">Subscribe</button>`
+}
+
+function cancelBlock() {
+  if (scheduledEnd) {
+    const when = longDate(scheduledEnd)
+    const line = when
+      ? `This subscription ends on ${when}. It will not renew.`
+      : "This subscription will not renew."
+    return `<p class="note">${escapeHtml(line)}</p>`
+  }
+  if (confirmingCancel) {
+    const copy = cancelIsTrial()
+      ? "Cancel this subscription? You will not be charged. The free trial stays until it ends."
+      : "Cancel this subscription? Virtuosity stays available through the time already paid."
+    return `
+      <p class="quiet">${escapeHtml(copy)}</p>
+      <button class="wide cancel" type="button" id="cancel-yes" ${busy ? "disabled" : ""}>Cancel subscription</button>
+      <button type="button" id="cancel-no" class="ghost" ${busy ? "disabled" : ""}>Keep this plan</button>
+    `
+  }
+  return `<button class="wide cancel" type="button" id="cancel" ${busy ? "disabled" : ""}>Cancel subscription</button>`
+}
+
+function bindCancel() {
+  app.querySelector("#cancel")?.addEventListener("click", () => {
+    confirmingCancel = true
+    note = ""
+    render()
+  })
+  app.querySelector("#cancel-no")?.addEventListener("click", () => {
+    confirmingCancel = false
+    render()
+  })
+  app.querySelector("#cancel-yes")?.addEventListener("click", cancelSubscription)
 }
 
 function renderIndividual() {
@@ -246,8 +304,27 @@ function noteBlock() {
   return note ? `<p class="note">${escapeHtml(note)}</p>` : ""
 }
 
+function hasLiveSubscription() {
+  return subscriptionLive(individualSub) || subscriptionLive(teacherSub)
+}
+
+function subscriptionLive(row) {
+  if (!row?.stripe_subscription_id) return false
+  return row.status === "trialing" || row.status === "active" || row.status === "past_due"
+}
+
+function cancelIsTrial() {
+  return individualSub?.status === "trialing" || (account?.trial_open && !account.individual_paid && !account.teacher_paid)
+}
+
+function longDate(iso) {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ""
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(date)
+}
+
 function statusLine() {
-  if (account.individual_paid || account.teacher_paid || account.in_classroom) return "Subscribed."
+  if (account.individual_paid || account.teacher_paid || account.in_classroom) return subscribedLine()
   if (account.allowed && !account.trial_open) return "This account is included."
   if (account.trial_open) {
     const days = account.trial_days_left
@@ -256,6 +333,26 @@ function statusLine() {
     return `40-day free trial. ${days} days left.`
   }
   return "The free trial has ended."
+}
+
+function subscribedLine() {
+  const when = nextBillDate()
+  if (!when) return "Subscribed."
+  return `Subscribed. Next bill on ${when}.`
+}
+
+function nextBillDate() {
+  if (scheduledEnd) return ""
+  if (!account?.individual_paid && !account?.teacher_paid && !hasLiveSubscription()) return ""
+  return longDate(nextBillAt || storedPeriodEnd())
+}
+
+function storedPeriodEnd() {
+  const ends = [individualSub, teacherSub]
+    .filter((row) => subscriptionLive(row) && row.current_period_end)
+    .map((row) => row.current_period_end)
+  if (ends.length > 0) return ends.sort()[0]
+  return individualSub?.current_period_end || teacherSub?.current_period_end || ""
 }
 
 function trialTiming() {
@@ -346,28 +443,95 @@ async function pay(code) {
 }
 
 async function openPortal() {
-  const { data: sessionData } = await supabase.auth.getSession()
-  const token = sessionData.session?.access_token
-  if (!token) return
-  const response = await fetch(`${projectURL}/functions/v1/billing-portal`, {
-    method: "POST",
-    headers: {
-      apikey: publishableKey,
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: "{}",
-  })
-  const body = await response.json().catch(() => ({}))
-  if (!response.ok || body.error) {
-    note = body.error || "The payment page did not open."
+  const result = await billingPortal("{}")
+  if (result.signedOut) {
+    renderSignIn()
+    return
+  }
+  if (!result.ok) {
+    note = result.offline
+      ? "Virtuosity could not reach the payment service. Check the connection and try again."
+      : (result.body.error || "The payment page did not open.")
     render()
     return
   }
-  if (body.url) {
-    markPaying()
-    location.href = body.url
+  if (!result.body.url) {
+    note = "The payment page did not open."
+    render()
+    return
   }
+  markPaying()
+  location.href = result.body.url
+}
+
+async function refreshCancelState() {
+  const result = await billingPortal(JSON.stringify({ action: "lookup" }))
+  if (!result.ok) return
+  const body = result.body
+  if (body.cancel_at_period_end) {
+    scheduledEnd = body.ends_at || ""
+    nextBillAt = ""
+  } else {
+    scheduledEnd = ""
+    nextBillAt = body.ends_at || ""
+  }
+  if (body.status) {
+    if (subscriptionLive(individualSub)) individualSub = { ...individualSub, status: body.status }
+    else if (subscriptionLive(teacherSub)) teacherSub = { ...teacherSub, status: body.status }
+  }
+}
+
+async function cancelSubscription() {
+  note = ""
+  busy = true
+  render()
+  const result = await billingPortal(JSON.stringify({ action: "cancel" }))
+  busy = false
+  if (result.signedOut) {
+    renderSignIn()
+    return
+  }
+  if (!result.ok) {
+    note = result.offline
+      ? "Virtuosity could not reach the payment service. Check the connection and try again."
+      : (result.body.error || "The subscription could not be canceled.")
+    confirmingCancel = false
+    render()
+    return
+  }
+  if (result.body.url && !result.body.canceled) {
+    markPaying()
+    location.href = result.body.url
+    return
+  }
+  confirmingCancel = false
+  scheduledEnd = result.body.ends_at || scheduledEnd
+  nextBillAt = ""
+  if (!scheduledEnd) note = "Canceled. This subscription will not renew."
+  render()
+}
+
+async function billingPortal(payload) {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const token = sessionData.session?.access_token
+  if (!token) return { ok: false, signedOut: true, offline: false, body: {} }
+  let response
+  try {
+    response = await fetch(`${projectURL}/functions/v1/billing-portal`, {
+      method: "POST",
+      headers: {
+        apikey: publishableKey,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: payload,
+    })
+  } catch {
+    return { ok: false, signedOut: false, offline: true, body: {} }
+  }
+  const body = await response.json().catch(() => ({}))
+  if (!response.ok || body.error) return { ok: false, signedOut: false, offline: false, body }
+  return { ok: true, signedOut: false, offline: false, body }
 }
 
 const payingKey = "virtuosity-paying"
@@ -487,6 +651,11 @@ async function act(call) {
 async function signOut() {
   await supabase.auth.signOut()
   account = null
+  individualSub = null
+  teacherSub = null
+  scheduledEnd = ""
+  nextBillAt = ""
+  confirmingCancel = false
   note = ""
   view = "home"
   renderSignIn()
