@@ -1157,7 +1157,12 @@ body.ab-b .hero-after { margin-top: 32px; }
   padding: 72px 0 84px;
   border-top: 1px solid var(--line);
 }
-.other-videos { max-width: 260px; }
+.other-videos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px;
+}
 .video-frame {
   position: relative;
   border-radius: 16px;
@@ -1165,7 +1170,21 @@ body.ab-b .hero-after { margin-top: 32px; }
   background: var(--panel);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
-.video-frame.short { aspect-ratio: 9 / 16; }
+.video-frame.wide {
+  flex: 1 1 480px;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+}
+.video-frame.short {
+  width: 260px;
+  flex: 0 0 260px;
+  aspect-ratio: 9 / 16;
+}
+.video-frame.portrait {
+  width: 260px;
+  flex: 0 0 260px;
+  aspect-ratio: 40 / 53;
+}
 .video-frame iframe {
   position: absolute;
   inset: 0;
@@ -1173,6 +1192,17 @@ body.ab-b .hero-after { margin-top: 32px; }
   height: 100%;
   border: 0;
 }
+.beta-video {
+  margin: 40px 0 0;
+  max-width: 480px;
+}
+.beta-video figcaption {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.beta-video .video-frame { width: 100%; }
 
 #videos { padding-bottom: 28px; }
 #videos:has(+ #price) { padding-bottom: 84px; }
@@ -1268,7 +1298,11 @@ body.ab-b .hero-after { margin-top: 32px; }
     min-width: 0;
     text-wrap: balance;
   }
-  .other-videos { max-width: 220px; margin-inline: auto; }
+  .other-videos { justify-content: center; }
+  .video-frame.wide { flex-basis: 100%; max-width: none; }
+  .video-frame.short,
+  .video-frame.portrait { width: 220px; flex-basis: 220px; }
+  .beta-video { max-width: 280px; margin-inline: auto; }
   .band { padding: 48px 0 56px; }
   #videos { padding-bottom: 20px; }
   #videos:has(+ #price) { padding-bottom: 56px; }
