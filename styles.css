@@ -1012,6 +1012,28 @@ body.ab-b .hero-after { margin-top: 32px; }
   width: 100%;
   margin: 0;
 }
+/* Same Air bezel, turned the way Rapid Review turns, around a portrait recording.
+   Length is 60% of the 1000px essay frames, so the whole iPad fits one window. */
+#more.pitch .ipad.portrait {
+  width: min(100%, calc(600px * 1900 / 2620));
+  aspect-ratio: 1900 / 2620;
+  margin: 1.35em auto 1.55em;
+}
+#more.pitch .ipad.portrait .ipad-screen {
+  left: 6.842105%;
+  top: 4.961832%;
+  width: 86.315789%;
+  height: 90.076336%;
+}
+#more.pitch .ipad.portrait .ipad-frame {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 2620 / 1900);
+  height: calc(100% * 1900 / 2620);
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
 #more.pitch .voice-scale {
   left: auto;
   right: -8px;
